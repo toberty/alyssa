@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Alyssa Merkley — Selected Works. A portfolio in four chapters, read in a mountain library." />
+    <meta name="theme-color" content="#140e0a" />
+    <title>Alyssa Merkley — Selected Works</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a2f'/%3E%3Cpath d='M10 46 26 22l8 12 6-8 14 20Z' fill='%23d9b768'/%3E%3C/svg%3E"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#works">Skip to the collected works</a>
+
+    <canvas class="world" data-world aria-hidden="true"></canvas>
+    <div class="world-fallback" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="loader" data-loader aria-hidden="true">
+      <div class="loader-inner">
+        <span class="loader-mark">AM</span>
+        <p class="loader-label">Dusting off the shelves</p>
+        <div class="loader-bar"><span data-loader-bar></span></div>
+        <p class="loader-count">p. <span data-loader-count>000</span></p>
+      </div>
+    </div>
+
+    <header class="site-header" data-header>
+      <a class="monogram" href="#prologue" aria-label="Alyssa Merkley — back to the first page">
+        <span>A</span><span>M</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#prologue"><span>i</span> Prologue</a>
+        <a href="#author"><span>ii</span> <em class="long">The </em>Author</a>
+        <a href="#works"><span>iii</span> <em class="long">Collected </em>Works</a>
+        <a href="#epilogue"><span>iv</span> Epilogue</a>
+      </nav>
+    </header>
+
+    <h1 class="projection" data-projection>
+      <span class="projection-kicker">Selected Works of</span>
+      <span class="projection-line" data-split>Alyssa</span>
+      <span class="projection-line projection-line--italic" data-split>Merkley</span>
+    </h1>
+
+    <aside class="bookmark" aria-hidden="true">
+      <div class="bookmark-ribbon"><span data-ribbon-fill></span></div>
+      <ol class="bookmark-list" data-bookmark-list></ol>
+      <p class="bookmark-page">p. <span data-page>001</span></p>
+    </aside>
+
+    <main id="top">
+      <section class="stage stage--hero" id="prologue" data-stage data-label="Prologue">
+        <div class="panel panel--hero" data-reveal>
+          <p class="eyebrow">Prologue · Volume I</p>
+          <p class="panel-lede" data-tagline></p>
+          <p class="scroll-cue"><span class="scroll-cue-line"></span> Scroll to turn the page</p>
+        </div>
+      </section>
+
+      <section class="stage stage--author" id="author" data-stage data-label="The Author">
+        <article class="panel panel--author">
+          <img class="author-photo" src="assets/alyssa.jpg" alt="Alyssa Merkley smiling in a white dress, holding her graduation cap and gown" />
+          <p class="eyebrow">The back cover</p>
+          <h2 class="panel-title">About the Author</h2>
+          <div class="panel-body" data-bio></div>
+          <blockquote class="blurb" data-blurb></blockquote>
+        </article>
+      </section>
+
+      <section class="stage stage--works" id="works" data-stage data-label="The Shelf">
+        <div class="panel panel--works">
+          <p class="eyebrow">Back on the shelf</p>
+          <h2 class="panel-title">The Collected Works</h2>
+          <p class="panel-body">
+            Four volumes, each one a project. Keep scrolling and they'll leave the shelf one at a time and
+            open to their chapter.
+          </p>
+          <ol class="toc" data-toc></ol>
+        </div>
+      </section>
+
+      <div class="chapters" data-chapters></div>
+
+      <section class="stage stage--epilogue" id="epilogue" data-stage data-label="Epilogue">
+        <div class="panel panel--epilogue">
+          <p class="eyebrow">Epilogue · Correspondence</p>
+          <h2 class="panel-title">Let's write the next chapter together.</h2>
+          <a class="mail" data-email href="#"></a>
+          <ul class="socials" data-socials></ul>
+          <p class="colophon">
+            Set in Cormorant, Cinzel &amp; EB Garamond. Read by the window, <span data-year></span>.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
