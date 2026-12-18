@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { createBook, BOOK } from "./book.js";
-import * as P from "./textures.js";
+import { createBook, BOOK } from "./book.js?v=9";
+import * as P from "./textures.js?v=9";
 
 const smoothstep = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -130,7 +130,16 @@ const SKY = [
 
 const PALETTE = ["#5a1f1f", "#7a2e22", "#1f3a2e", "#24394f", "#3b2a1f", "#6b4c2a", "#8a6a3a", "#2e2a3f", "#4a2433", "#1c2c26", "#5c5a3c", "#a37b45", "#d9cfb4", "#33452f", "#6d3b2c"];
 
-export function createLibrary(canvas, { author, chapters, photo, reduceMotion = false, compact = false }) {
+export async function createLibrary(canvas, { author, chapters, news = [], photo, reduceMotion = false, compact = false, onProgress = null } = {}) {
+  const yieldFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+  const progress = (p) => {
+    try {
+      onProgress?.(p);
+    } catch {
+      /* ignore */
+    }
+  };
+  progress(0.02);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !compact, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -139,6 +148,8 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  await yieldFrame();
+  progress(0.08);
 
   const tx = (c, { repeat = null, srgb = true } = {}) => {
     const t = new THREE.CanvasTexture(c);
@@ -296,39 +307,38 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
 
   const fillShelf = (group, x0, x1, yTop, depth, reserved) => {
     let x = x0;
-    while (x < x1 - 0.3) {
+    let guard = 0;
+    while (x < x1 - 0.3 && guard++ < 400) {
       const res = reserved.find(([a, b]) => x + 0.6 > a && x < b);
       if (res) {
         x = res[1];
         continue;
       }
       const roll = rand();
-      if (roll < 0.04) {
-        x += 0.4 + rand() * 0.9;
+      if (roll < 0.08) {
+        x += 0.5 + rand() * 1.1;
         continue;
       }
-      if (roll < 0.075 && x1 - x > 3.2) {
-        const count = 3 + Math.floor(rand() * 3);
+      if (roll < 0.11 && x1 - x > 3.2) {
+        const count = 3 + Math.floor(rand() * 2);
         let y = yTop;
-        let maxL = 0;
         for (let i = 0; i < count; i++) {
           const L = 2.0 + rand() * 0.6;
           const t = 0.24 + rand() * 0.16;
           const d = 1.5 + rand() * 0.4;
-          maxL = Math.max(maxL, L);
           pushBook(group, x + 1.35, y + t / 2, depth - 0.3 - d / 2, L, t, d, 0, (rand() - 0.5) * 0.12);
           y += t;
         }
         x += 2.9;
         continue;
       }
-      const t = 0.22 + rand() * 0.36;
+      const t = 0.28 + rand() * 0.4;
       const h = 2.0 + rand() * 1.15;
       const d = 1.5 + rand() * 0.55;
       if (x + t > x1) break;
       const lean = rand() < 0.04 ? 0.12 : (rand() - 0.5) * 0.02;
       pushBook(group, x + t / 2 + Math.abs(lean) * h * 0.5, yTop + h / 2, depth - 0.25 - d / 2 - rand() * 0.12, t, h, d, lean);
-      x += t + (Math.abs(lean) > 0.05 ? h * 0.15 : 0.012);
+      x += t + (Math.abs(lean) > 0.05 ? h * 0.15 : 0.04);
     }
   };
 
@@ -369,16 +379,25 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
   };
 
   const CASE_H = 37.4;
-  const FEATURE = { shelf: 3, x0: 2.3, gap: 0.62, count: 1 + chapters.length };
+  const FEATURE = { shelf: 3, x0: 1.6, gap: 0.52, count: 1 + chapters.length };
+  progress(0.12);
+  await yieldFrame();
   buildCase({ origin: V(-29.5, 0, -ROOM.z), length: 17, height: CASE_H });
+  await yieldFrame();
   const featureCase = buildCase({
     origin: V(12.5, 0, -ROOM.z),
     length: 17,
     height: CASE_H,
     reserved: { [FEATURE.shelf]: [[FEATURE.x0 - 0.1, FEATURE.x0 + FEATURE.count * FEATURE.gap + 0.1]] },
   });
-  buildCase({ origin: V(-ROOM.x, 0, 22), rotY: Math.PI / 2, length: 42, height: CASE_H });
-  buildCase({ origin: V(ROOM.x, 0, -20), rotY: -Math.PI / 2, length: 42, height: CASE_H });
+  progress(0.16);
+  await yieldFrame();
+  // Side walls: shorter runs so shelf packing stays snappy
+  buildCase({ origin: V(-ROOM.x, 0, 8), rotY: Math.PI / 2, length: 22, height: CASE_H });
+  await yieldFrame();
+  buildCase({ origin: V(ROOM.x, 0, -8), rotY: -Math.PI / 2, length: 22, height: CASE_H });
+  progress(0.19);
+  await yieldFrame();
 
   const bandTex = tx(P.spineBands());
   const plain = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82 });
@@ -554,8 +573,10 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
   outside.position.set(0, -72, -900);
   scene.add(outside);
 
+  progress(0.2);
+  await yieldFrame();
   const SIZE = 2600;
-  const SEG = compact ? 180 : 260;
+  const SEG = compact ? 100 : 140;
   const terrainGeo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
   terrainGeo.rotateX(-Math.PI / 2);
   const tpos = terrainGeo.attributes.position;
@@ -651,7 +672,8 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
   water.position.y = 4.5;
   outside.add(water);
 
-  const treeCount = compact ? 1600 : 4200;
+  await yieldFrame();
+  const treeCount = compact ? 900 : 2200;
   const treeGeo = new THREE.ConeGeometry(1.6, 7, 5);
   treeGeo.translate(0, 3.5, 0);
   const trees = new THREE.InstancedMesh(treeGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), treeCount);
@@ -756,7 +778,8 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
     }
     return new THREE.CanvasTexture(c);
   })();
-  const cloudCount = compact ? 70 : 130;
+  await yieldFrame();
+  const cloudCount = compact ? 50 : 90;
   const quad = new THREE.PlaneGeometry(1, 1);
   const cloudGeo = new THREE.InstancedBufferGeometry();
   cloudGeo.index = quad.index;
@@ -877,8 +900,11 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
 
   const featureWorld = (x, y, z) => featureCase.localToWorld(V(x, y, z));
   const shelfLight = new THREE.SpotLight(0xffdca0, 18, 14, 0.75, 0.8, 1.4);
-  shelfLight.position.copy(featureWorld(FEATURE.x0 + 1.3, featureShelfTop + SHELF.step - 0.7, 4.6));
-  shelfLight.target.position.copy(featureWorld(FEATURE.x0 + 1.3, featureShelfTop, 2.2));
+  {
+    const mid = FEATURE.x0 + (FEATURE.count * FEATURE.gap) / 2;
+    shelfLight.position.copy(featureWorld(mid, featureShelfTop + SHELF.step - 0.7, 4.6));
+    shelfLight.target.position.copy(featureWorld(mid, featureShelfTop, 2.2));
+  }
   scene.add(shelfLight, shelfLight.target);
 
   // Sunbeam through the window
@@ -950,13 +976,15 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
   dust.frustumCulled = false;
   scene.add(dust);
 
-  /* Books */
+  /* Books — built in batches so the loader can keep painting */
 
   const HERO_CLOTH = "#1e3a2f";
   const edgeTex = tx(P.pageEdges());
   const blankRight = tx(P.blankPage("right", 5));
+  await yieldFrame();
   const halfTitle = tx(P.halfTitlePage(author));
   const epigraph = tx(P.epigraphPage());
+  await yieldFrame();
 
   const hero = createBook({
     cloth: HERO_CLOTH,
@@ -970,29 +998,68 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
     edge: edgeTex,
   });
   scene.add(hero.root);
+  progress(0.45);
+  await yieldFrame();
 
-  const projects = chapters.map((ch, i) => {
+  const blankLeft = tx(P.blankPage("left", 6));
+  const LEAD_SHEETS = 2;
+  const projects = [];
+  const layouts = [];
+  for (let i = 0; i < chapters.length; i++) {
+    const ch = chapters[i];
+    const layout = P.layoutChapterPages(ch);
+    layouts.push(layout);
+    const textSheets = Array.from({ length: Math.ceil(layout.pages.length / 2) }, () => ({ front: blankLeft, back: blankRight }));
     const b = createBook({
       cloth: ch.cloth,
       front: tx(P.projectCover(ch, author)),
       back: tx(P.plainCover(ch.cloth, 30 + i)),
       spine: tx(P.spine(ch.title, "A.M.", ch.cloth, { numeral: ch.numeral, seed: 10 + i })),
-      sheets: [
-        { front: halfTitle, back: epigraph },
-        { front: tx(P.chapterOpener(ch)), back: tx(P.platePage(ch, i)) },
-        { front: tx(P.detailsPage(ch, i)), back: blankRight },
-      ],
+      sheets: [{ front: halfTitle, back: epigraph }, { front: tx(P.chapterOpener(ch)), back: tx(P.platePage(ch, i)) }, ...textSheets],
       edge: edgeTex,
     });
     scene.add(b.root);
-    return b;
-  });
+    projects.push(b);
+    progress(0.45 + ((i + 1) / chapters.length) * 0.35);
+    await yieldFrame();
+  }
 
   const shelfQuat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, -1), V(1, 0, 0), V(0, -1, 0)));
   const slots = Array.from({ length: FEATURE.count }, (_, i) =>
     featureWorld(FEATURE.x0 + FEATURE.gap * (i + 0.5), featureShelfTop + BOOK.H / 2 + 0.01, 4 - 0.3 - BOOK.W / 2)
   );
   const slotsOut = slots.map((s) => s.clone().add(V(0, 0, 2.1)));
+
+  /* Encyclopedia (The Trail) — thick reference volume on a lectern */
+  const encLayout = P.layoutEncyclopedia(author);
+  const encPage = (k) => (k < encLayout.pages.length ? tx(P.encyclopediaTextPage(author, encLayout, k)) : blankRight);
+  const encyclo = createBook({
+    cloth: "#1a2a22",
+    front: tx(P.encyclopediaCover(author)),
+    back: tx(P.plainCover("#1a2a22", 61)),
+    spine: tx(P.encyclopediaSpine()),
+    sheets: [
+      { front: blankLeft, back: tx(P.encyclopediaTitlePage(author, encLayout)) },
+      ...Array.from({ length: Math.ceil(encLayout.pages.length / 2) }, (_, s) => ({ front: encPage(s * 2), back: encPage(s * 2 + 1) })),
+    ],
+    edge: edgeTex,
+  });
+  const ENCY_HOME = V(-10.5, DESK_Y + 0.02, DESK_Z - 0.2);
+  const enyHomeQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.08, 0.55, 0));
+  encyclo.root.position.copy(ENCY_HOME);
+  encyclo.root.quaternion.copy(enyHomeQuat);
+  encyclo.root.scale.setScalar(0.92);
+  scene.add(encyclo.root);
+  {
+    const lectern = shadowy(new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.35, 2.4), darkWood));
+    lectern.position.set(ENCY_HOME.x, DESK_Y - 0.1, ENCY_HOME.z);
+    lectern.rotation.y = 0.55;
+    scene.add(lectern);
+  }
+  await yieldFrame();
+
+  progress(0.92);
+  await yieldFrame();
 
   /* Projection of the name above the book */
 
@@ -1072,18 +1139,61 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
   scene.add(projection);
   const nameAnchor = HERO_DESK.clone().add(V(0, 2.5, 0));
 
-  /* Camera rail */
+  /* World-space pick proxies (reliable raycasts regardless of nested book transforms) */
+
+  const pickables = [];
+  const makeProxy = (id, size = [1, 1, 1]) => {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(...size),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    mesh.userData.pickId = id;
+    scene.add(mesh);
+    pickables.push(mesh);
+    return mesh;
+  };
+  const chapterProxies = projects.map((_, i) => makeProxy(`chapter:${i}`, [BOOK.W + 0.12, BOOK.T, BOOK.H + 0.12]));
+  const chapterCenter = V(0, 0, 0);
+  const encycloProxy = makeProxy("encyclopedia", [2.4, 3.4, 1.2]);
+  projects.forEach((b, i) => {
+    b.root.userData.pickId = `chapter:${i}`;
+    b.meshes.forEach((m) => {
+      m.userData.pickId = `chapter:${i}`;
+    });
+  });
+  encyclo.root.userData.pickId = "encyclopedia";
+  encyclo.meshes.forEach((m) => {
+    m.userData.pickId = "encyclopedia";
+  });
+  const syncProxies = () => {
+    const wp = V();
+    const wq = new THREE.Quaternion();
+    projects.forEach((b, i) => {
+      b.root.getWorldPosition(wp);
+      b.root.getWorldQuaternion(wq);
+      chapterProxies[i].position.copy(chapterCenter).applyQuaternion(wq).add(wp);
+      chapterProxies[i].quaternion.copy(wq);
+    });
+    encyclo.root.getWorldPosition(wp);
+    encyclo.root.getWorldQuaternion(wq);
+    encycloProxy.position.copy(wp);
+    encycloProxy.quaternion.copy(wq);
+  };
+
+  /* Camera rail: prologue → author → shelf → encyclopedia → summit */
 
   const BASE_KEYS = [
     { pos: [0, 11.0, -11.5], look: [0, 9.65, -18.8] },
     { pos: [0, 10.4, -12.4], look: [0, 9.9, -19] },
-    { pos: [16.3, 13.9, -13.2], look: [16.1, 13.6, -22] },
-    { pos: [15.7, 13.8, -13.4], look: [16.0, 13.6, -22] },
-    { pos: [16.1, 14.0, -13.2], look: [16.2, 13.65, -22] },
-    { pos: [16.5, 13.8, -13.4], look: [16.4, 13.6, -22] },
-    { pos: [16.9, 14.0, -13.2], look: [16.6, 13.65, -22] },
+    { pos: [16.2, 13.9, -12.6], look: [15, 13.5, -22] },
+    { pos: [-6.5, 11.2, -12.5], look: [-10.2, 9.4, -18.6] },
     { pos: [0, 14.5, 21], look: [0, 18.0, -25] },
   ];
+  {
+    const mid = featureWorld(FEATURE.x0 + (FEATURE.count * FEATURE.gap) / 2, featureShelfTop + BOOK.H * 0.35, 2.5);
+    BASE_KEYS[2].look = [mid.x, mid.y, mid.z];
+    BASE_KEYS[2].pos = [mid.x + 0.2, mid.y + 0.4, mid.z + 8.8];
+  }
   const INTRO_FROM = { pos: V(0, 16, 19), look: V(0, 15, -25) };
   const keys = BASE_KEYS.map(() => ({ pos: V(0, 0, 0), look: V(0, 0, 0) }));
   let posCurve;
@@ -1091,13 +1201,14 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
   const segments = BASE_KEYS.length - 1;
 
   const aboutPose = { pos: V(), quat: new THREE.Quaternion() };
-  const readPoses = chapters.map(() => ({ pos: V(), quat: new THREE.Quaternion() }));
+  const readPose = { pos: V(), quat: new THREE.Quaternion() };
+  const encycloPose = { pos: V(), quat: new THREE.Quaternion() };
 
-  const facePose = (key, dist, right, up, out) => {
+  const facePose = (key, dist, rightAmt, upAmt, out) => {
     const dir = key.look.clone().sub(key.pos).normalize();
     const r = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize();
     const u = new THREE.Vector3().crossVectors(r, dir).normalize();
-    out.pos.copy(key.pos).addScaledVector(dir, dist).addScaledVector(r, right).addScaledVector(u, up);
+    out.pos.copy(key.pos).addScaledVector(dir, dist).addScaledVector(r, rightAmt).addScaledVector(u, upAmt);
     const n = key.pos.clone().sub(out.pos).normalize();
     const upP = V(0, 1, 0).addScaledVector(n, -n.y).normalize();
     const z = upP.clone().negate();
@@ -1119,24 +1230,70 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
       keys[i].look.copy(look);
       keys[i].pos.copy(look).add(pos.sub(look).multiplyScalar(pull));
     });
-    posCurve = new THREE.CatmullRomCurve3(keys.map((k) => k.pos), false, "centripetal");
-    lookCurve = new THREE.CatmullRomCurve3(keys.map((k) => k.look), false, "centripetal");
-
+    posCurve = new THREE.CatmullRomCurve3(
+      keys.map((k) => k.pos),
+      false,
+      "centripetal"
+    );
+    lookCurve = new THREE.CatmullRomCurve3(
+      keys.map((k) => k.look),
+      false,
+      "centripetal"
+    );
     const fit = (wWorld, hWorld, wFrac, hFrac) =>
       Math.max(wWorld / (wFrac * 2 * tanH * aspect), hWorld / (hFrac * 2 * tanH));
     const aboutDist = fit(BOOK.W, BOOK.H, portrait ? 0.62 : 0.3, portrait ? 0.46 : 0.64);
     const aboutVH = 2 * aboutDist * tanH;
     facePose(keys[1], aboutDist, portrait ? 0 : aboutVH * aspect * 0.16, portrait ? aboutVH * 0.17 : 0, aboutPose);
-    readPoses.forEach((rp, i) => {
-      const d = fit(BOOK.W * 2 + 0.1, BOOK.H, portrait ? 0.94 : 0.44, portrait ? 0.4 : 0.6);
-      const vh = 2 * d * tanH;
-      facePose(keys[3 + i], d, portrait ? 0 : vh * aspect * 0.13, portrait ? vh * 0.2 : vh * 0.01, rp);
-    });
+
+    const d = fit(BOOK.W * 2 + 0.1, BOOK.H, portrait ? 0.94 : 0.42, portrait ? 0.4 : 0.58);
+    const vh = 2 * d * tanH;
+    facePose(keys[2], d, portrait ? 0 : vh * aspect * 0.17, portrait ? vh * 0.18 : vh * 0.02, readPose);
+
+    const ed = fit(BOOK.W * 2.1, BOOK.H, portrait ? 0.9 : 0.4, portrait ? 0.42 : 0.58);
+    const evh = 2 * ed * tanH;
+    facePose(keys[3], ed, portrait ? 0 : evh * aspect * 0.17, portrait ? evh * 0.12 : 0, encycloPose);
   };
 
   /* Choreography */
 
   const intro = { cam: 0, open: 0, flip: 0, beam: 0 };
+  // kind: null | 'chapter' | 'encyclopedia'
+  const openState = { kind: null, index: -1, progress: 0, target: 0 };
+  // Spread currently shown in the open chapter book (0 = plate | first text page)
+  const reading = { target: 0, f: 0 };
+  let filledBook = -1;
+  const isBlank = (map) => map === blankLeft || map === blankRight;
+  const fillTextPages = (i) => {
+    if (filledBook === i) return;
+    if (filledBook >= 0) {
+      for (const sheet of projects[filledBook].pages.slice(LEAD_SHEETS)) {
+        for (const [mesh, blank] of [[sheet.front, blankLeft], [sheet.back, blankRight]]) {
+          if (!isBlank(mesh.material.map)) mesh.material.map.dispose();
+          mesh.material.map = blank;
+        }
+      }
+    }
+    const layout = layouts[i];
+    layout.pages.forEach((_, k) => {
+      const sheet = projects[i].pages[LEAD_SHEETS + (k >> 1)];
+      const mesh = k % 2 === 0 ? sheet.front : sheet.back;
+      mesh.material.map = tx(P.chapterTextPage(chapters[i], i, layout, k));
+      mesh.material.needsUpdate = true;
+    });
+    filledBook = i;
+  };
+  const encReading = { target: 0, f: 0 };
+  const spreadFor = (layout, para, t) => {
+    const last = layout.pages.length - 1;
+    let page = 0;
+    if (para >= layout.paraPages.length) page = last;
+    else if (para >= 0) {
+      const lines = layout.paraPages[para] || [0];
+      page = Math.min(last, lines[Math.min(lines.length - 1, Math.floor(Math.max(0, t) * lines.length))]);
+    }
+    return Math.ceil(page / 2);
+  };
   const qz = new THREE.Quaternion();
   const zAxis = V(0, 0, 1);
   const bez = (a, c, b, t, out) => {
@@ -1180,38 +1337,56 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
     hero.set(cover, sheets);
   };
 
-  const placeProject = (j, u) => {
+  // f: 0 on shelf → 1 fully open at read pose
+  const placeProject = (j, f) => {
     const b = projects[j];
-    const s = 3 + j;
     const slot = slots[j + 1];
     const out = slotsOut[j + 1];
-    const read = readPoses[j];
     const book = b.root;
     let cover = 0;
     let sheets = [0, 0, 0];
     book.position.copy(slot);
     book.quaternion.copy(shelfQuat);
-    tmpC.copy(out).lerp(read.pos, 0.5).add(V(0, 0.9, 0.4));
-    if (u > s - 1 && u <= s) {
-      const f = u - (s - 1);
-      const pull = smoothstep(0.36, 0.5, f);
-      const fly = ease(smoothstep(0.46, 0.74, f));
-      book.position.lerp(out, pull);
-      if (fly > 0) bez(out, tmpC, read.pos, fly, book.position);
-      book.quaternion.slerp(read.quat, smoothstep(0.46, 0.72, f));
-      cover = Math.PI * smoothstep(0.7, 0.82, f);
-      sheets = [Math.PI * smoothstep(0.77, 0.88, f), Math.PI * smoothstep(0.84, 0.96, f), 0];
-    } else if (u > s && u < s + 1) {
-      const f = u - s;
-      sheets = [Math.PI * (1 - smoothstep(0.04, 0.14, f)), Math.PI * (1 - smoothstep(0, 0.1, f)), 0];
-      cover = Math.PI * (1 - smoothstep(0.1, 0.22, f));
-      const back = ease(smoothstep(0.18, 0.42, f));
-      const push = smoothstep(0.42, 0.54, f);
-      bez(read.pos, tmpC, out, back, book.position);
-      if (push > 0) book.position.copy(out).lerp(slot, push);
-      book.quaternion.copy(read.quat).slerp(shelfQuat, smoothstep(0.18, 0.4, f));
+    if (f <= 0.001) {
+      b.set(0, sheets);
+      return;
+    }
+    tmpC.copy(out).lerp(readPose.pos, 0.5).add(V(0, 0.9, 0.4));
+    const pull = smoothstep(0, 0.18, f);
+    const fly = ease(smoothstep(0.12, 0.48, f));
+    book.position.lerp(out, pull);
+    if (fly > 0) bez(out, tmpC, readPose.pos, fly, book.position);
+    book.quaternion.slerp(readPose.quat, smoothstep(0.12, 0.45, f));
+    cover = Math.PI * smoothstep(0.42, 0.58, f);
+    sheets = [Math.PI * smoothstep(0.52, 0.68, f), Math.PI * smoothstep(0.62, 0.82, f)];
+    const settle = smoothstep(0.82, 1, f);
+    for (let s = LEAD_SHEETS; s < b.pages.length; s++) {
+      sheets.push(Math.PI * Math.min(1, Math.max(0, reading.f - (s - LEAD_SHEETS))) * settle);
     }
     b.set(cover, sheets);
+  };
+
+  const placeEncyclopedia = (f) => {
+    const book = encyclo.root;
+    book.position.copy(ENCY_HOME);
+    book.quaternion.copy(enyHomeQuat);
+    book.scale.setScalar(0.92);
+    if (f <= 0.001) {
+      encyclo.set(0, [0]);
+      return;
+    }
+    tmpC.copy(ENCY_HOME).lerp(encycloPose.pos, 0.5).add(V(0, 1.2, 0.8));
+    const fly = ease(smoothstep(0.05, 0.5, f));
+    bez(ENCY_HOME, tmpC, encycloPose.pos, fly, book.position);
+    book.quaternion.copy(enyHomeQuat).slerp(encycloPose.quat, smoothstep(0.1, 0.5, f));
+    book.scale.setScalar(0.92 + 0.2 * ease(f));
+    const cover = Math.PI * smoothstep(0.4, 0.6, f);
+    const settle = smoothstep(0.8, 1, f);
+    const sheets = [Math.PI * smoothstep(0.55, 0.8, f)];
+    for (let s = 1; s < encyclo.pages.length; s++) {
+      sheets.push(Math.PI * Math.min(1, Math.max(0, encReading.f - (s - 1))) * settle);
+    }
+    encyclo.set(cover, sheets);
   };
 
   /* Palette */
@@ -1253,12 +1428,21 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
 
   const state = { target: 0, current: 0, pointer: new THREE.Vector2(), pointerSmooth: new THREE.Vector2(), time: 0 };
   const listeners = new Set();
-  const info = { u: 0, name: { x: 0, y: 0, opacity: 0, scale: 1 } };
+  const info = {
+    u: 0,
+    openIndex: -1,
+    openProgress: 0,
+    canPick: false,
+    hoverIndex: -1,
+    name: { x: 0, y: 0, opacity: 0, scale: 1 },
+  };
   const camPos = V();
   const camLook = V();
   const right = V();
   const camUp = V();
   const projected = V();
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
 
   const update = (dt) => {
     const u = state.current;
@@ -1270,6 +1454,25 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
       camPos.lerpVectors(INTRO_FROM.pos, camPos, ic);
       camLook.lerpVectors(INTRO_FROM.look, camLook, ic);
     }
+
+    const openEase = reduceMotion ? 1 : 1 - Math.exp(-dt * 3.2);
+    openState.progress += (openState.target - openState.progress) * openEase;
+    reading.f += (reading.target - reading.f) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 4.5));
+    if (Math.abs(reading.target - reading.f) < 0.001) reading.f = reading.target;
+    encReading.f += (encReading.target - encReading.f) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 4.5));
+    if (Math.abs(encReading.target - encReading.f) < 0.001) encReading.f = encReading.target;
+    if (openState.target === 0 && openState.progress < 0.01) {
+      openState.progress = 0;
+      openState.kind = null;
+      openState.index = -1;
+    }
+    const op = openState.progress;
+    if (op > 0.02 && openState.kind === "chapter") {
+      camLook.lerp(readPose.pos, ease(op) * 0.9);
+    } else if (op > 0.02 && openState.kind === "encyclopedia") {
+      camLook.lerp(encycloPose.pos, ease(op) * 0.9);
+    }
+
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     right.setFromMatrixColumn(camera.matrixWorld, 0);
@@ -1279,7 +1482,12 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
 
     applySky(t);
     placeHero(u);
-    projects.forEach((_, j) => placeProject(j, u));
+    projects.forEach((_, j) => {
+      const f = openState.kind === "chapter" && openState.index === j ? openState.progress : 0;
+      placeProject(j, f);
+    });
+    placeEncyclopedia(openState.kind === "encyclopedia" ? openState.progress : 0);
+    syncProxies();
 
     const beam = intro.beam * (1 - smoothstep(0.02, 0.2, u));
     projUniforms.uOpacity.value = beam;
@@ -1304,6 +1512,10 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
 
     projected.copy(nameAnchor).project(camera);
     info.u = u;
+    info.openKind = openState.kind;
+    info.openIndex = openState.index;
+    info.openProgress = openState.progress;
+    info.canPick = openState.progress < 0.2 && u >= 1.6 && u <= 3.6;
     info.name.x = (projected.x * 0.5 + 0.5) * window.innerWidth;
     info.name.y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
     info.name.opacity = beam;
@@ -1321,6 +1533,27 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
     }
   };
 
+  const pickObject = (clientX, clientY) => {
+    ndc.x = (clientX / window.innerWidth) * 2 - 1;
+    ndc.y = -((clientY / window.innerHeight) * 2) + 1;
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects(pickables, false);
+    if (!hits.length) return null;
+    hits.sort((a, b) => a.distance - b.distance);
+    const id = hits[0].object.userData.pickId;
+    if (!id) return null;
+    if (id.startsWith("chapter:")) return { kind: "chapter", index: Number(id.split(":")[1]) };
+    if (id === "encyclopedia") return { kind: "encyclopedia", index: -1 };
+    return null;
+  };
+
+  // Back-compat helper used by older UI code
+  const pickBook = (clientX, clientY) => {
+    if (!info.canPick && openState.progress < 0.2) return -1;
+    const hit = pickObject(clientX, clientY);
+    return hit?.kind === "chapter" ? hit.index : -1;
+  };
+
   const resize = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -1335,7 +1568,7 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
   let raf = 0;
   let running = false;
 
-  const renderFrame = () => {
+  const renderFrame = (draw = true) => {
     const dt = Math.min(clock.getDelta(), 0.05);
     if (!reduceMotion) state.time += dt;
     const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 4);
@@ -1343,14 +1576,14 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
     state.pointerSmooth.lerp(state.pointer, reduceMotion ? 1 : 1 - Math.exp(-dt * 2.5));
     cloudUniforms.uTime.value = state.time;
     update(dt);
-    renderer.render(scene, camera);
+    if (draw) renderer.render(scene, camera);
     listeners.forEach((fn) => fn(info));
   };
 
   const loop = () => {
     raf = requestAnimationFrame(loop);
-    if (document.hidden) return;
-    renderFrame();
+    // Keep advancing open/scroll state even in a background tab.
+    renderFrame(!document.hidden);
   };
 
   update(0);
@@ -1373,6 +1606,47 @@ export function createLibrary(canvas, { author, chapters, photo, reduceMotion = 
     },
     setPointer(x, y) {
       if (!reduceMotion) state.pointer.set(x, y);
+    },
+    pickBook,
+    pickObject,
+    openBook(i) {
+      if (i < 0 || i >= projects.length) return;
+      fillTextPages(i);
+      reading.target = reading.f = 0;
+      openState.kind = "chapter";
+      openState.index = i;
+      openState.target = 1;
+      if (reduceMotion) openState.progress = 1;
+    },
+    // para: index of the paragraph being read (-1 before the text, >= count after it); t: 0..1 within it
+    setReading(para, t = 0) {
+      if (openState.kind !== "chapter" || openState.index < 0) return;
+      reading.target = spreadFor(layouts[openState.index], para, t);
+    },
+    setEncyclopediaReading(para, t = 0) {
+      if (openState.kind !== "encyclopedia") return;
+      encReading.target = spreadFor(encLayout, para, t);
+    },
+    openEncyclopedia() {
+      encReading.target = encReading.f = 0;
+      openState.kind = "encyclopedia";
+      openState.index = -1;
+      openState.target = 1;
+      if (reduceMotion) openState.progress = 1;
+    },
+    closeBook() {
+      openState.target = 0;
+      if (reduceMotion) {
+        openState.progress = 0;
+        openState.kind = null;
+        openState.index = -1;
+      }
+    },
+    getOpenIndex() {
+      return openState.index;
+    },
+    getOpenKind() {
+      return openState.kind;
     },
     onFrame(fn) {
       listeners.add(fn);

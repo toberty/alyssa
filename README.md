@@ -1,37 +1,31 @@
-# Alyssa Merkley — Selected Works
+# Alyssa Merkley — Creating Experiences
 
-A book-themed 3D portfolio set in a library with mountains out the window. No build step: Three.js, GSAP and Lenis load from jsDelivr.
+A book-themed 3D teaching portfolio. Scroll through the story; **click the books**, the **encyclopedia**, or the **newspaper** to open them.
+
+Copy is pulled **verbatim** from Alyssa’s [Online Teaching Portfolio](https://sites.google.com/view/bjsidcuisblihdcvsyldv15262/home) and the Docs/Slides she embedded there, plus her 2026 résumé.
 
 ## Run locally
-
-Double-click `start-local.bat`, or:
 
 ```bash
 py -m http.server 5180
 ```
 
-Then open http://localhost:5180. (ES modules need a server, so opening `index.html` directly won't work.)
+Or double-click `start-local.bat`, then open http://localhost:5180.
 
-## The story, as you scroll
+## Shelf volumes (7)
 
-1. **Prologue**: the camera drifts into the reading room, the book on the desk opens and Alyssa's name is projected above it.
-2. **The Author**: the book closes and flips over to its back cover, the "About the Author" page with her photo.
-3. **The Shelf**: it turns back to its mountain cover and flies onto the shelf.
-4. **Chapters I–IV**: each project volume slides off the shelf, flies over, opens and flips to its chapter.
-5. **Epilogue**: the camera pulls back to the whole library at sunset, with contact details.
+| # | Book | Source |
+| --- | --- | --- |
+| I | Introduction | Portfolio page |
+| II | Philosophy | About Me / Teaching Philosophy |
+| III | Classroom | Classroom Management |
+| IV | Lessons | Lesson & Unit Exemplars overview |
+| V | Technology | Technology Integration |
+| VI | Credentials | Professional Development & Credentials |
+| VII | Reflections | ICT 361 reflection |
 
-## Editing content
+The Lessons volume embeds her four Google Docs / Slides (Lesson Planning, Centre Rotation, Ocean animal lesson plan, Final Ocean Animal Profile) exactly as the Lesson & Unit Exemplars page does. Each has an Expand button for a full-screen reader.
 
-Everything lives in `content.js`: name, bio, email, socials and the four chapters. The covers, pages, spines and on-screen cards are all generated from it. The author photo is `assets/alyssa.jpg`.
+Local text exports of the embeds live in `assets/exemplars/` (reference only; not shown on the site). Regenerate `content.js` with `py _build_content.py` after refreshing `_exact_pull/`.
 
-The four projects are placeholders. To swap one, edit its entry in `CHAPTERS`. `art` picks the illustration on its plate page (`brand`, `editorial`, `app` or `photo`), and `cloth` and `accent` set the book's colours.
-
-## Files
-
-- `library.js`: the 3D scene (room, window, mountains, shelves, lights) and the scroll choreography for the camera and books.
-- `book.js`: the book model, with a hinged cover, spine and curling pages.
-- `textures.js`: canvas painters for every printed surface.
-- `main.js`: loader, intro timeline, smooth scroll, story progress and UI.
-- `styles.css`: overlay UI.
-
-If WebGL isn't available, the page falls back to a plain "paper edition" with the same content.
+Portrait: `assets/alyssa-portrait.jpg`. Résumé: `assets/Alyssa_Merkley_Resume_2026.pdf`.

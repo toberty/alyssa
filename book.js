@@ -168,5 +168,5 @@ export function createBook({ cloth, front, back, spine, sheets = [], edge, paper
 
   set(0);
 
-  return { root, inner, set, meshes, state };
+  return { root, inner, set, meshes, state, pages };
 }

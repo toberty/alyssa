@@ -3,9 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Alyssa Merkley — Selected Works. A portfolio in four chapters, read in a mountain library." />
+    <meta
+      name="description"
+      content="Alyssa Merkley — creating experiences in the classroom. Bachelor of Education student at Brandon University. Teaching philosophy, lessons, trail and résumé, read in a mountain library."
+    />
     <meta name="theme-color" content="#140e0a" />
-    <title>Alyssa Merkley — Selected Works</title>
+    <title>Alyssa Merkley — Creating Experiences</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -13,7 +16,7 @@
       href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=9" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a2f'/%3E%3Cpath d='M10 46 26 22l8 12 6-8 14 20Z' fill='%23d9b768'/%3E%3C/svg%3E"
@@ -37,26 +40,27 @@
     <div class="loader" data-loader aria-hidden="true">
       <div class="loader-inner">
         <span class="loader-mark">AM</span>
-        <p class="loader-label">Dusting off the shelves</p>
+        <p class="loader-label">Building the reading room</p>
         <div class="loader-bar"><span data-loader-bar></span></div>
         <p class="loader-count">p. <span data-loader-count>000</span></p>
       </div>
     </div>
 
     <header class="site-header" data-header>
-      <a class="monogram" href="#prologue" aria-label="Alyssa Merkley — back to the first page">
-        <span>A</span><span>M</span>
+      <a class="logo-mark" href="#prologue" aria-label="Alyssa Merkley — back to the first page">
+        <span>AM</span>
       </a>
       <nav class="nav" aria-label="Primary">
         <a href="#prologue"><span>i</span> Prologue</a>
         <a href="#author"><span>ii</span> <em class="long">The </em>Author</a>
-        <a href="#works"><span>iii</span> <em class="long">Collected </em>Works</a>
-        <a href="#epilogue"><span>iv</span> Epilogue</a>
+        <a href="#works"><span>iii</span> Works</a>
+        <a href="#trail"><span>iv</span> Trail</a>
+        <a href="#epilogue"><span>v</span> Summit</a>
       </nav>
     </header>
 
     <h1 class="projection" data-projection>
-      <span class="projection-kicker">Selected Works of</span>
+      <span class="projection-kicker">Welcome to my classroom!</span>
       <span class="projection-line" data-split>Alyssa</span>
       <span class="projection-line projection-line--italic" data-split>Merkley</span>
     </h1>
@@ -66,6 +70,8 @@
       <ol class="bookmark-list" data-bookmark-list></ol>
       <p class="bookmark-page">p. <span data-page>001</span></p>
     </aside>
+
+    <div class="cursor-hint" data-cursor-hint hidden>Open</div>
 
     <main id="top">
       <section class="stage stage--hero" id="prologue" data-stage data-label="Prologue">
@@ -78,7 +84,11 @@
 
       <section class="stage stage--author" id="author" data-stage data-label="The Author">
         <article class="panel panel--author">
-          <img class="author-photo" src="assets/alyssa.jpg" alt="Alyssa Merkley smiling in a white dress, holding her graduation cap and gown" />
+          <img
+            class="author-photo"
+            src="assets/alyssa-portrait.jpg"
+            alt="Alyssa Merkley smiling outdoors, from her online teaching portfolio"
+          />
           <p class="eyebrow">The back cover</p>
           <h2 class="panel-title">About the Author</h2>
           <div class="panel-body" data-bio></div>
@@ -89,33 +99,60 @@
       <section class="stage stage--works" id="works" data-stage data-label="The Shelf">
         <div class="panel panel--works">
           <p class="eyebrow">Back on the shelf</p>
-          <h2 class="panel-title">The Collected Works</h2>
+          <h2 class="panel-title">Collected Works</h2>
           <p class="panel-body">
-            Four volumes, each one a project. Keep scrolling and they'll leave the shelf one at a time and
-            open to their chapter.
+            Seven volumes from the Online Teaching Portfolio, with her exact wording. The Lessons volume
+            holds her embedded Docs and Slides. Click a book on the shelf to open it — or use the list.
           </p>
           <ol class="toc" data-toc></ol>
         </div>
       </section>
 
-      <div class="chapters" data-chapters></div>
+      <section class="stage stage--trail" id="trail" data-stage data-label="The Trail">
+        <article class="panel panel--trail">
+          <p class="eyebrow">Encyclopædia · Camp II</p>
+          <h2 class="panel-title">The Trail So Far</h2>
+          <p class="panel-body">
+            Work experience copied exactly from Alyssa_Merkley_Resume. Click the green encyclopedia on
+            the lectern to open it.
+          </p>
+          <button type="button" class="text-link" data-open-encyclopedia>
+            Open the encyclopedia <span aria-hidden="true">→</span>
+          </button>
+        </article>
+      </section>
 
-      <section class="stage stage--epilogue" id="epilogue" data-stage data-label="Epilogue">
+      <section class="stage stage--epilogue" id="epilogue" data-stage data-label="Summit">
         <div class="panel panel--epilogue">
-          <p class="eyebrow">Epilogue · Correspondence</p>
-          <h2 class="panel-title">Let's write the next chapter together.</h2>
+          <p class="eyebrow">Summit · Correspondence</p>
+          <h2 class="panel-title">Say hello.</h2>
+          <p class="panel-body">You can contact me through email or my calling or texting me.</p>
           <a class="mail" data-email href="#"></a>
           <ul class="socials" data-socials></ul>
           <p class="colophon">
-            Set in Cormorant, Cinzel &amp; EB Garamond. Read by the window, <span data-year></span>.
+            © <span data-year></span> Alyssa Merkley · Online Teaching Portfolio
           </p>
         </div>
       </section>
     </main>
 
+    <aside class="chapter-sheet" data-chapter-sheet hidden>
+      <button class="chapter-close" type="button" data-chapter-close aria-label="Close">
+        Close <span aria-hidden="true">×</span>
+      </button>
+      <article class="panel panel--chapter" data-chapter-panel></article>
+    </aside>
+
+    <aside class="special-sheet" data-special-sheet hidden>
+      <button class="chapter-close" type="button" data-special-close aria-label="Close">
+        Close <span aria-hidden="true">×</span>
+      </button>
+      <article class="panel panel--special" data-special-panel></article>
+    </aside>
+
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-    <script type="module" src="main.js"></script>
+    <script type="module" src="main.js?v=9"></script>
   </body>
 </html>

@@ -782,7 +782,7 @@ export function heroFrontCover(author, cloth) {
   ctx.stroke();
   ctx.restore();
 
-  foilText(ctx, "Selected Works", w / 2, 1012, `italic 500 54px ${FONTS.display}`, { size: 54 });
+  foilText(ctx, "Welcome to my classroom!", w / 2, 1012, `italic 500 44px ${FONTS.display}`, { size: 44 });
   foilText(ctx, "VOLUME I  ·  MMXXVI", w / 2, 1062, `500 22px ${FONTS.caps}`, { spacing: 6, size: 22 });
   return c;
 }
@@ -806,10 +806,10 @@ export function heroBackCover(author, cloth, photo) {
   ctx.clip();
   if (photo) {
     const fr = pw / ph;
-    const sw = Math.min(photo.width, photo.height * fr) * 0.58;
+    const sw = Math.min(photo.width, photo.height * fr) * 0.92;
     const sh = sw / fr;
-    const sx = Math.max(0, Math.min(photo.width - sw, photo.width * 0.49 - sw / 2));
-    const sy = Math.max(0, Math.min(photo.height - sh, photo.height * 0.15));
+    const sx = Math.max(0, Math.min(photo.width - sw, (photo.width - sw) / 2));
+    const sy = Math.max(0, Math.min(photo.height - sh, photo.height * 0.06));
     ctx.drawImage(photo, sx, sy, sw, sh, px, py, pw, ph);
   } else {
     ctx.fillStyle = shade(cloth, 0.3);
@@ -999,8 +999,8 @@ export function titlePage(author) {
   inkText(ctx, author.first.toUpperCase(), w / 2, 300, `700 84px ${FONTS.caps}`, "#2b2118", { spacing: 12 });
   inkText(ctx, author.last.toUpperCase(), w / 2, 392, `700 84px ${FONTS.caps}`, "#2b2118", { spacing: 12 });
   fleuron(ctx, w / 2, 440, 300, "#6b4a2a");
-  inkText(ctx, "Selected Works", w / 2, 520, `italic 500 58px ${FONTS.display}`, "#5a3a22");
-  inkText(ctx, "a portfolio in four chapters", w / 2, 568, `italic 400 28px ${FONTS.body}`, "rgba(43,33,24,0.75)");
+  inkText(ctx, "Creating Experiences", w / 2, 520, `italic 500 52px ${FONTS.display}`, "#5a3a22");
+  inkText(ctx, "Online Teaching Portfolio", w / 2, 568, `italic 400 28px ${FONTS.body}`, "rgba(43,33,24,0.75)");
   ctx.save();
   archPath(ctx, w / 2 - 110, 640, 220, 220);
   ctx.clip();
@@ -1028,29 +1028,32 @@ export function contentsPage(chapters) {
     ...chapters.map((ch, i) => [ch.numeral, ch.title, String(12 + i * 24)]),
     ["", "Epilogue · Correspondence", "121"],
   ];
-  let y = 360;
+  const step = rows.length > 10 ? 48 : 78;
+  const titleSize = rows.length > 10 ? 24 : 34;
+  let y = rows.length > 10 ? 320 : 360;
   rows.forEach(([num, title, page]) => {
     ctx.save();
-    ctx.font = `500 34px ${FONTS.display}`;
+    ctx.font = `500 ${titleSize}px ${FONTS.display}`;
     ctx.fillStyle = "#2b2118";
     ctx.textAlign = "left";
     if (num) {
-      ctx.font = `600 24px ${FONTS.caps}`;
+      ctx.font = `600 18px ${FONTS.caps}`;
       ctx.fillStyle = "#7a4a2a";
       ctx.fillText(num, 110, y);
     }
-    ctx.font = `500 34px ${FONTS.display}`;
+    ctx.font = `500 ${titleSize}px ${FONTS.display}`;
     ctx.fillStyle = "#2b2118";
-    ctx.fillText(title, 170, y);
-    const tw = ctx.measureText(title).width;
+    const label = title.length > 28 ? `${title.slice(0, 26)}…` : title;
+    ctx.fillText(label, 170, y);
+    const tw = ctx.measureText(label).width;
     ctx.textAlign = "right";
-    ctx.font = `italic 400 28px ${FONTS.body}`;
+    ctx.font = `italic 400 22px ${FONTS.body}`;
     ctx.fillText(page, w - 110, y);
     const pw = ctx.measureText(page).width;
     ctx.fillStyle = "rgba(43,33,24,0.45)";
     for (let x = 170 + tw + 14; x < w - 110 - pw - 14; x += 12) ctx.fillRect(x, y - 4, 3, 3);
     ctx.restore();
-    y += 78;
+    y += step;
   });
   inkText(ctx, "— scroll gently to turn the page —", w / 2, 1010, `italic 400 24px ${FONTS.body}`, "rgba(43,33,24,0.6)");
   return c;
@@ -1068,12 +1071,12 @@ export function halfTitlePage(author) {
 export function epigraphPage() {
   const [c, ctx] = make(PAGE_W, PAGE_H);
   paperFill(ctx, PAGE_W, PAGE_H, { gutter: "right", seed: 71 });
-  paragraph(ctx, "“The mountains are calling and I must go.”", 140, 500, PAGE_W - 280, 50, {
-    font: `italic 500 42px ${FONTS.display}`,
+  paragraph(ctx, "“to really make every student feel seen, cared about and safe.”", 140, 500, PAGE_W - 280, 50, {
+    font: `italic 500 40px ${FONTS.display}`,
     color: "#3a2a1c",
     align: "center",
   });
-  inkText(ctx, "— JOHN MUIR", PAGE_W / 2, 640, `500 20px ${FONTS.caps}`, "rgba(58,39,22,0.7)", { spacing: 5 });
+  inkText(ctx, "— ALYSSA MERKLEY", PAGE_W / 2, 660, `500 20px ${FONTS.caps}`, "rgba(58,39,22,0.7)", { spacing: 5 });
   return c;
 }
 
@@ -1136,16 +1139,91 @@ export function detailsPage(ch, index) {
   ctx.fillRect(110, 480, w - 220, 1.5);
 
   let y = 545;
-  ch.description.forEach((p, i) => {
-    y = paragraph(ctx, p, 110, y, w - 220, 40, {
-      font: `400 29px ${FONTS.body}`,
+  const pages = (ch.description || []).slice(0, 4);
+  pages.forEach((p, i) => {
+    if (y > h - 160) return;
+    y = paragraph(ctx, p, 110, y, w - 220, 34, {
+      font: `400 24px ${FONTS.body}`,
       color: "#2e241a",
       dropCap: i === 0 ? ch.accent : null,
     });
-    y += i === 0 ? 34 : 22;
+    y += i === 0 ? 28 : 18;
   });
-  inkText(ctx, ch.tags.join("  ·  ").toUpperCase(), w / 2, Math.max(y + 30, 960), `600 18px ${FONTS.caps}`, ch.accent, { spacing: 3 });
-  inkText(ctx, String(13 + index * 24), w / 2, h - 70, `italic 400 24px ${FONTS.body}`, "rgba(58,39,22,0.6)");
+  if ((ch.description || []).length > pages.length) {
+    inkText(ctx, "— continued in the open volume —", w / 2, Math.min(y + 20, h - 110), `italic 400 22px ${FONTS.body}`, "rgba(58,39,22,0.65)");
+  }
+  inkText(ctx, ch.tags.join("  ·  ").toUpperCase(), w / 2, h - 90, `600 16px ${FONTS.caps}`, ch.accent, { spacing: 3 });
+  inkText(ctx, String(13 + index * 24), w / 2, h - 55, `italic 400 22px ${FONTS.body}`, "rgba(58,39,22,0.6)");
+  return c;
+}
+
+const TEXT_PAGE = { x: 110, lh: 34, size: 24, firstTop: 545, top: 190, bottom: PAGE_H - 130 };
+
+// Paginates a chapter's paragraphs into book pages. Page 0 carries the title
+// block, so its text starts lower. `paraPages[p][line]` is the page index of
+// each wrapped line, used to turn the book to whatever is being read.
+export function layoutChapterPages(ch, maxPages = 16) {
+  const [, ctx] = make(8, 8);
+  ctx.font = `400 ${TEXT_PAGE.size}px ${FONTS.body}`;
+  const width = PAGE_W - TEXT_PAGE.x * 2;
+  const pages = [[]];
+  const paraPages = [];
+  let y = TEXT_PAGE.firstTop;
+  let truncated = false;
+  (ch.description || []).forEach((p, pi) => {
+    const lines = wrap(ctx, p, width);
+    paraPages[pi] = [];
+    for (const text of lines) {
+      if (y > TEXT_PAGE.bottom) {
+        if (pages.length >= maxPages) truncated = true;
+        else {
+          pages.push([]);
+          y = TEXT_PAGE.top;
+        }
+      }
+      if (!truncated) pages[pages.length - 1].push({ text, y });
+      paraPages[pi].push(pages.length - 1);
+      y += TEXT_PAGE.lh;
+    }
+    y += 18;
+  });
+  return { pages, paraPages, truncated };
+}
+
+export function chapterTextPage(ch, index, layout, k) {
+  const [c, ctx] = make(PAGE_W, PAGE_H);
+  const w = PAGE_W;
+  const h = PAGE_H;
+  const right = k % 2 === 0;
+  paperFill(ctx, w, h, { gutter: right ? "left" : "right", seed: 101 + index * 13 + k });
+  inkText(ctx, (right ? ch.title : "ALYSSA MERKLEY").toUpperCase(), w / 2, 96, `500 18px ${FONTS.caps}`, "rgba(58,39,22,0.6)", { spacing: 6 });
+  if (k === 0) {
+    inkText(ctx, ch.title, 110, 230, `600 78px ${FONTS.display}`, "#2b2118", { align: "left" });
+    ctx.fillStyle = ch.accent;
+    ctx.fillRect(110, 262, 90, 4);
+    [
+      ["Role", ch.role],
+      ["Year", ch.year],
+      ["Medium", ch.medium],
+    ].forEach(([key, v], i) => {
+      const y = 330 + i * 44;
+      inkText(ctx, key.toUpperCase(), 110, y, `600 18px ${FONTS.caps}`, "rgba(58,39,22,0.65)", { align: "left", spacing: 4 });
+      inkText(ctx, v, 260, y, `400 28px ${FONTS.body}`, "#2b2118", { align: "left" });
+    });
+    ctx.fillStyle = "rgba(58,39,22,0.3)";
+    ctx.fillRect(110, 480, w - 220, 1.5);
+  }
+  ctx.font = `400 ${TEXT_PAGE.size}px ${FONTS.body}`;
+  ctx.fillStyle = "#2e241a";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  for (const line of layout.pages[k]) ctx.fillText(line.text, TEXT_PAGE.x, line.y);
+  const last = k === layout.pages.length - 1;
+  if (last && layout.truncated) {
+    inkText(ctx, "— continued in the open panel —", w / 2, h - 110, `italic 400 22px ${FONTS.body}`, "rgba(58,39,22,0.65)");
+  }
+  if (last) inkText(ctx, ch.tags.join("  ·  ").toUpperCase(), w / 2, h - 82, `600 16px ${FONTS.caps}`, ch.accent, { spacing: 3 });
+  inkText(ctx, String(13 + index * 24 + k), w / 2, h - 50, `italic 400 22px ${FONTS.body}`, "rgba(58,39,22,0.6)");
   return c;
 }
 
@@ -1335,5 +1413,278 @@ export function globeMap() {
     ctx.lineTo(512, y);
     ctx.stroke();
   }
+  return c;
+}
+
+/* Encyclopedia — The Trail */
+
+const ENCY_CLOTH = "#1a2a22";
+
+export function encyclopediaCover(author) {
+  const [c, ctx] = make(PAGE_W, PAGE_H);
+  const w = PAGE_W;
+  const h = PAGE_H;
+  clothFill(ctx, w, h, ENCY_CLOTH, 44);
+  goldBorder(ctx, w, h, 36);
+  foilText(ctx, "THE TRAIL", w / 2, 220, `700 72px ${FONTS.caps}`, { spacing: 10, size: 72 });
+  foilText(ctx, "SO FAR", w / 2, 300, `700 72px ${FONTS.caps}`, { spacing: 10, size: 72 });
+  fleuron(ctx, w / 2, 360, 280, "#d8b56a");
+  ctx.save();
+  archPath(ctx, w / 2 - 140, 420, 280, 320);
+  ctx.clip();
+  engravedMountains(ctx, w / 2 - 140, 420, 280, 320, {
+    ink: "#d9b768",
+    ground: ENCY_CLOTH,
+    seed: 17,
+    stars: false,
+  });
+  ctx.restore();
+  ctx.strokeStyle = gold(ctx, 0, 0, w, h);
+  ctx.lineWidth = 4;
+  archPath(ctx, w / 2 - 140, 420, 280, 320);
+  ctx.stroke();
+  foilText(ctx, "AN ENCYCLOPEDIA OF EXPERIENCE", w / 2, 820, `600 22px ${FONTS.caps}`, { spacing: 4, size: 22 });
+  foilText(ctx, author.name.toUpperCase(), w / 2, 980, `600 28px ${FONTS.caps}`, { spacing: 6, size: 28 });
+  foilText(ctx, "CREATING EXPERIENCES · VOL. I", w / 2, 1040, `500 18px ${FONTS.caps}`, { spacing: 3, size: 18 });
+  return c;
+}
+
+export function encyclopediaSpine() {
+  return spine("The Trail So Far", "Encyc.", ENCY_CLOTH, { seed: 55, height: 220 });
+}
+
+export function encyclopediaPage(author, side = "left") {
+  const [c, ctx] = make(PAGE_W, PAGE_H);
+  const w = PAGE_W;
+  const h = PAGE_H;
+  paperFill(ctx, w, h, { gutter: side === "left" ? "left" : "right", seed: side === "left" ? 201 : 202 });
+  inkBorder(ctx, w, h, 48, "rgba(40,60,45,0.55)");
+  inkText(ctx, "ENCYCLOPÆDIA", w / 2, 100, `600 18px ${FONTS.caps}`, "#3a4a38", { spacing: 8 });
+  inkText(ctx, "The Trail So Far", w / 2, 160, `italic 600 52px ${FONTS.display}`, "#1f2a1c");
+  fleuron(ctx, w / 2, 200, 200, "#5a6b4e");
+
+  if (side === "left") {
+    inkText(ctx, "Entries on the path into teaching", w / 2, 260, `italic 400 24px ${FONTS.body}`, "rgba(40,50,35,0.7)");
+    let y = 320;
+    author.trail.forEach((t, i) => {
+      if (i > 2) return;
+      inkText(ctx, String(i + 1).padStart(2, "0"), 90, y, `600 22px ${FONTS.caps}`, "#5a6b4e", { align: "left" });
+      inkText(ctx, t.title, 140, y, `600 28px ${FONTS.display}`, "#1f2a1c", { align: "left" });
+      inkText(ctx, t.role, 140, y + 32, `italic 400 20px ${FONTS.body}`, "rgba(40,50,35,0.75)", { align: "left" });
+      y = paragraph(ctx, t.body, 140, y + 70, w - 250, 30, {
+        font: `400 22px ${FONTS.body}`,
+        color: "#2a3228",
+      });
+      y += 36;
+    });
+  } else {
+    let y = 280;
+    author.trail.forEach((t, i) => {
+      if (i < 3) return;
+      inkText(ctx, String(i + 1).padStart(2, "0"), 90, y, `600 22px ${FONTS.caps}`, "#5a6b4e", { align: "left" });
+      inkText(ctx, t.title, 140, y, `600 28px ${FONTS.display}`, "#1f2a1c", { align: "left" });
+      inkText(ctx, t.role, 140, y + 32, `italic 400 20px ${FONTS.body}`, "rgba(40,50,35,0.75)", { align: "left" });
+      y = paragraph(ctx, t.body, 140, y + 70, w - 250, 30, {
+        font: `400 22px ${FONTS.body}`,
+        color: "#2a3228",
+      });
+      y += 36;
+    });
+    inkText(ctx, "Education", 90, Math.max(y + 20, 860), `600 20px ${FONTS.caps}`, "#5a6b4e", { align: "left", spacing: 4 });
+    author.education.forEach((e, i) => {
+      const ey = Math.max(y + 60, 900) + i * 70;
+      inkText(ctx, e.school, 90, ey, `600 26px ${FONTS.display}`, "#1f2a1c", { align: "left" });
+      inkText(ctx, e.detail, 90, ey + 28, `400 18px ${FONTS.body}`, "rgba(40,50,35,0.75)", { align: "left" });
+    });
+  }
+  return c;
+}
+
+// Entries in the same order the encyclopedia panel lists them, so a panel
+// item index maps straight to a page.
+export function encyclopediaEntries(author) {
+  const entries = author.trail.map((t, i) => ({
+    kind: "trail",
+    num: String(i + 1).padStart(2, "0"),
+    title: t.title,
+    sub: t.role,
+    when: t.when,
+    body: t.body,
+    section: i === 0 ? "Experience" : null,
+  }));
+  (author.education || []).forEach((e, i) =>
+    entries.push({ kind: "row", title: e.school, sub: e.detail, when: e.when, section: i === 0 ? "Education" : null })
+  );
+  (author.certifications || []).forEach((c, i) =>
+    entries.push({ kind: "row", title: c.name, when: c.when, section: i === 0 ? "Certifications" : null })
+  );
+  if (author.skills?.length) entries.push({ kind: "skills", body: author.skills.join("  ·  "), section: "Skills" });
+  return entries;
+}
+
+const ENC = { x: 100, top: 270, bottom: PAGE_H - 110, lh: 30, size: 22 };
+
+export function layoutEncyclopedia(author) {
+  const [, ctx] = make(8, 8);
+  ctx.font = `400 ${ENC.size}px ${FONTS.body}`;
+  const width = PAGE_W - ENC.x * 2 - 40;
+  const entries = encyclopediaEntries(author);
+  const pages = [[]];
+  const paraPages = [];
+  let y = ENC.top;
+  entries.forEach((e, i) => {
+    const lines = e.body ? wrap(ctx, e.body, width) : [];
+    const head = (e.section ? 56 : 0) + (e.kind === "trail" ? 74 : e.title ? 62 : 10);
+    const height = head + lines.length * ENC.lh + 30;
+    if (y + height > ENC.bottom && pages[pages.length - 1].length) {
+      pages.push([]);
+      y = ENC.top;
+    }
+    pages[pages.length - 1].push({ entry: e, lines, y });
+    paraPages[i] = [pages.length - 1];
+    y += height;
+  });
+  return { pages, paraPages, entries };
+}
+
+export function encyclopediaTitlePage(author, layout) {
+  const [c, ctx] = make(PAGE_W, PAGE_H);
+  const w = PAGE_W;
+  const h = PAGE_H;
+  paperFill(ctx, w, h, { gutter: "right", seed: 200 });
+  inkBorder(ctx, w, h, 48, "rgba(40,60,45,0.55)");
+  inkText(ctx, "ENCYCLOPÆDIA", w / 2, 150, `600 20px ${FONTS.caps}`, "#3a4a38", { spacing: 8 });
+  inkText(ctx, "The Trail", w / 2, 260, `italic 600 80px ${FONTS.display}`, "#1f2a1c");
+  inkText(ctx, "So Far", w / 2, 350, `italic 600 80px ${FONTS.display}`, "#1f2a1c");
+  fleuron(ctx, w / 2, 400, 240, "#5a6b4e");
+  inkText(ctx, author.name.toUpperCase(), w / 2, 470, `600 22px ${FONTS.caps}`, "#3a4a38", { spacing: 6 });
+  let y = 580;
+  layout.entries.forEach((e) => {
+    if (e.kind !== "trail" || y > h - 140) return;
+    inkText(ctx, e.num, 130, y, `600 18px ${FONTS.caps}`, "#5a6b4e", { align: "left" });
+    inkText(ctx, e.title, 180, y, `400 24px ${FONTS.body}`, "#1f2a1c", { align: "left" });
+    y += 44;
+  });
+  return c;
+}
+
+export function encyclopediaTextPage(author, layout, k) {
+  const [c, ctx] = make(PAGE_W, PAGE_H);
+  const w = PAGE_W;
+  const h = PAGE_H;
+  const right = k % 2 === 0;
+  paperFill(ctx, w, h, { gutter: right ? "left" : "right", seed: 210 + k });
+  inkBorder(ctx, w, h, 48, "rgba(40,60,45,0.55)");
+  inkText(ctx, "ENCYCLOPÆDIA", w / 2, 100, `600 18px ${FONTS.caps}`, "#3a4a38", { spacing: 8 });
+  inkText(ctx, "The Trail So Far", w / 2, 160, `italic 600 48px ${FONTS.display}`, "#1f2a1c");
+  fleuron(ctx, w / 2, 198, 200, "#5a6b4e");
+  for (const { entry: e, lines, y: y0 } of layout.pages[k]) {
+    let y = y0;
+    if (e.section) {
+      inkText(ctx, e.section.toUpperCase(), ENC.x, y + 10, `600 20px ${FONTS.caps}`, "#5a6b4e", { align: "left", spacing: 4 });
+      ctx.fillStyle = "rgba(60,80,55,0.35)";
+      ctx.fillRect(ENC.x, y + 24, w - ENC.x * 2, 1.5);
+      y += 56;
+    }
+    const x = e.kind === "trail" ? ENC.x + 44 : ENC.x;
+    if (e.kind === "trail") inkText(ctx, e.num, ENC.x, y + 4, `600 20px ${FONTS.caps}`, "#5a6b4e", { align: "left" });
+    if (e.title) inkText(ctx, e.title, x, y + 6, `600 28px ${FONTS.display}`, "#1f2a1c", { align: "left" });
+    const sub = [e.sub, e.when].filter(Boolean).join(" · ");
+    if (sub) {
+      ctx.save();
+      ctx.font = `italic 400 19px ${FONTS.body}`;
+      const fit = wrap(ctx, sub, w - x - ENC.x)[0];
+      ctx.restore();
+      inkText(ctx, fit, x, y + 38, `italic 400 19px ${FONTS.body}`, "rgba(40,50,35,0.75)", { align: "left" });
+    }
+    y += e.kind === "trail" ? 74 : e.title ? 62 : 10;
+    ctx.font = `400 ${ENC.size}px ${FONTS.body}`;
+    ctx.fillStyle = "#2a3228";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    lines.forEach((line, i) => ctx.fillText(line, x, y + i * ENC.lh));
+  }
+  inkText(ctx, String(k + 1), w / 2, h - 66, `italic 400 22px ${FONTS.body}`, "rgba(40,50,35,0.6)");
+  return c;
+}
+
+/* Newspaper — In the News */
+
+export function newspaperSpread(news, author) {
+  const w = 1400;
+  const h = 1000;
+  const [c, ctx] = make(w, h);
+  ctx.fillStyle = "#ebe4d4";
+  ctx.fillRect(0, 0, w, h);
+  const r = rng(88);
+  for (let i = 0; i < 8000; i++) {
+    ctx.fillStyle = r() > 0.5 ? "rgba(0,0,0,0.03)" : "rgba(255,255,255,0.04)";
+    ctx.fillRect(r() * w, r() * h, 2, 1);
+  }
+
+  // Masthead
+  ctx.fillStyle = "#1a1a1a";
+  ctx.fillRect(40, 36, w - 80, 3);
+  inkText(ctx, "THE EXPERIENCE TIMES", w / 2, 88, `700 54px ${FONTS.caps}`, "#121212", { spacing: 6 });
+  inkText(ctx, `Dispatches · ${author.name} · Creating experiences in the classroom`, w / 2, 122, `italic 400 20px ${FONTS.body}`, "#333");
+  ctx.fillStyle = "#1a1a1a";
+  ctx.fillRect(40, 140, w - 80, 2);
+  inkText(ctx, "IN THE NEWS", 60, 175, `600 16px ${FONTS.caps}`, "#444", { align: "left", spacing: 4 });
+  inkText(ctx, "Vol. AM  ·  Teaching portfolio", w - 60, 175, `500 14px ${FONTS.caps}`, "#666", { align: "right", spacing: 2 });
+  ctx.fillRect(40, 190, w - 80, 1);
+
+  const cols = 3;
+  const gap = 28;
+  const colW = (w - 80 - gap * (cols - 1)) / cols;
+  const items = news.slice(0, 9);
+  items.forEach((n, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = 40 + col * (colW + gap);
+    const y = 230 + row * 240;
+    ctx.fillStyle = "#1a1a1a";
+    ctx.fillRect(x, y, colW, 2);
+    inkText(ctx, n.outlet.toUpperCase(), x, y + 28, `600 14px ${FONTS.caps}`, "#5a3a22", { align: "left", spacing: 2 });
+    inkText(ctx, n.year, x + colW, y + 28, `500 14px ${FONTS.caps}`, "#888", { align: "right" });
+    ctx.save();
+    ctx.font = `600 28px ${FONTS.display}`;
+    const lines = wrap(ctx, n.title, colW - 8);
+    ctx.restore();
+    lines.slice(0, 4).forEach((line, li) => {
+      inkText(ctx, line, x, y + 70 + li * 34, `600 28px ${FONTS.display}`, "#121212", { align: "left" });
+    });
+    inkText(ctx, "Continued in the résumé →", x, y + 210, `italic 400 16px ${FONTS.body}`, "#666", { align: "left" });
+  });
+
+  ctx.fillStyle = "#1a1a1a";
+  ctx.fillRect(40, h - 48, w - 80, 2);
+  inkText(ctx, "Click the newspaper to open the full résumé dispatch", w / 2, h - 22, `italic 400 16px ${FONTS.body}`, "#555");
+  return c;
+}
+
+export function newspaperBack(author) {
+  const w = 1400;
+  const h = 1000;
+  const [c, ctx] = make(w, h);
+  ctx.fillStyle = "#e7e0d0";
+  ctx.fillRect(0, 0, w, h);
+  inkText(ctx, "CLASSIFIEDS", w / 2, 80, `700 36px ${FONTS.caps}`, "#222", { spacing: 8 });
+  fleuron(ctx, w / 2, 110, 220, "#666");
+  const ads = [
+    ["Wanted", "A K–2 classroom where every student feels seen, cared about and safe."],
+    ["For hire", `${author.name} — creating experiences in the classroom.`],
+    ["Available", `${author.email} · ${author.phone || ""}`],
+    ["Notice", `${author.location}. Open to Education practicums and early-years roles.`],
+  ];
+  ads.forEach((a, i) => {
+    const y = 180 + i * 160;
+    ctx.strokeStyle = "rgba(0,0,0,0.25)";
+    ctx.strokeRect(80, y, w - 160, 130);
+    inkText(ctx, a[0].toUpperCase(), 110, y + 40, `600 18px ${FONTS.caps}`, "#5a3a22", { align: "left", spacing: 3 });
+    paragraph(ctx, a[1], 110, y + 80, w - 220, 32, {
+      font: `400 26px ${FONTS.body}`,
+      color: "#222",
+    });
+  });
   return c;
 }
