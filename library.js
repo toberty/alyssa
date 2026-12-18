@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { createBook, BOOK } from "./book.js?v=9";
-import * as P from "./textures.js?v=9";
+import { createBook, BOOK } from "./book.js?v=10";
+import * as P from "./textures.js?v=10";
 
 const smoothstep = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));

@@ -996,8 +996,10 @@ main {
 
 .special-sheet .panel--special {
   position: relative;
+  left: 0;
+  top: 0;
   width: min(34rem, calc(100vw - var(--pad) * 2));
-  max-height: 78vh;
+  max-height: min(78vh, calc(100vh - 9rem));
   overflow: auto;
   padding: clamp(1.4rem, 2.6vw, 2.2rem);
   border: 1px solid var(--line);

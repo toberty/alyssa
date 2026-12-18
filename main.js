@@ -1,4 +1,4 @@
-import { AUTHOR, CHAPTERS, NEWS } from "./content.js?v=9";
+import { AUTHOR, CHAPTERS, NEWS } from "./content.js?v=10";
 
 const root = document.documentElement;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -506,7 +506,7 @@ const projection = $("[data-projection]");
 
 const buildWorld = async () => {
   if (!supportsWebGL) throw new Error("WebGL unavailable");
-  const [{ createLibrary }, textures] = await Promise.all([import("./library.js?v=9"), import("./textures.js?v=9")]);
+  const [{ createLibrary }, textures] = await Promise.all([import("./library.js?v=10"), import("./textures.js?v=10")]);
   setLoad(0.25);
   const [photo] = await Promise.all([
     textures.loadImage(AUTHOR.photo),
